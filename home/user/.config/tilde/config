@@ -1,0 +1,80 @@
+highlight_attributes {
+	normal = (  )
+}
+config_version = 1
+%terminals {
+	name = "xterm-256color"
+	key_timeout = 100
+	highlight_attributes {
+		normal = (  )
+	}
+}
+%terminals {
+	name = "linux"
+	key_timeout = -1000
+	highlight_attributes {
+		normal = (  )
+	}
+	attributes {
+	  text                   = ( "fg white", "bg black" )
+	  text_cursor            = ( "reverse" )
+	  text_selected          = ( "fg black", "bg cyan" )
+	  text_selection_cursor  = ( "fg black", "bg white" )
+	  text_selection_cursor2 = ( "fg black", "bg white" )
+	  meta_text              = ( "fg cyan",  "bg black" )
+	  brace_highlight        = ( "fg yellow", "bg black", "bold" )
+	  menubar                = ( "fg black", "bg white" )
+	  menubar_selected       = ( "fg white", "bg blue", "bold" )
+	  dialog                 = ( "fg black", "bg white" )
+	  dialog_selected        = ( "fg white", "bg blue", "bold" )
+	  button_selected        = ( "fg white", "bg blue", "bold" )
+	  scrollbar              = ( "fg cyan",  "bg black" )
+	  shadow                 = ( "fg default", "bg black" )
+	  hotkey_highlight       = ( "fg red", "bold" )
+	  background             = ( "bg black" )
+	}
+}
+color = true
+attributes {
+	text = ( "fg 252", "bg 235" )
+	text_cursor = ( "fg 235", "bg 252" )
+	text_selected = ( "fg 255", "bg 24" )
+	text_selection_cursor = ( "fg 255", "bg 31" )
+	text_selection_cursor2 = ( "fg 255", "bg 31" )
+	meta_text = ( "fg 244", "bg 235" )
+	brace_highlight = ( "fg 226", "bg 235", "bold" )
+	menubar = ( "fg 252", "bg 238" )
+	menubar_selected = ( "fg 255", "bg 24" )
+	dialog = ( "fg 252", "bg 238" )
+	dialog_selected = ( "fg 255", "bg 24" )
+	button_selected = ( "fg 255", "bg 24" )
+	scrollbar = ( "fg 244", "bg 237" )
+	shadow = ( "fg default", "bg 232" )
+	hotkey_highlight = ( "fg 214", "bold" )
+	background = ( "bg 234" )
+}
+__attributes {
+	text = ( "fg 231", "bg 17" )
+	text_cursor = ( "fg 17", "bg 231" )
+	text_selected = ( "fg 231", "bg 33" )
+	text_selection_cursor = ( "fg 17", "bg 75" )
+	text_selection_cursor2 = ( "fg 17", "bg 75" )
+	meta_text = ( "fg 68", "bg 17" )
+	brace_highlight = ( "fg 231", "bg 68", "bold" )
+	menubar = ( "fg 252", "bg 24" )
+	menubar_selected = ( "fg 231", "bg 33" )
+	dialog = ( "fg 252", "bg 24" )
+	dialog_selected = ( "fg 231", "bg 33" )
+	button_selected = ( "fg 231", "bg 33" )
+	scrollbar = ( "fg 33", "bg 17" )
+	shadow = ( "fg default", "bg 16" )
+	hotkey_highlight = ( "fg 214", "bold" )
+	background = ( "bg 16" )
+}
+wrap = true
+tab_spaces = false
+auto_indent = true
+indent_aware_home = true
+show_tabs = true
+strip_spaces = true
+tabsize = 8
