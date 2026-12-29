@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Mount W11
+Comment=Mounts the Windows partition at /mnt/W11
+Exec=/home/ksl/mountW11.sh
+Icon=drive-harddisk
+Terminal=true
+Categories=System;
+

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=LTspice 26.0.1
+Comment=Circuit simulator (Wine)
+Categories=Development;Electronics;
+Exec=env WINEPREFIX="/home/ksl/.wine" wine-stable "/home/ksl/.wine/drive_c/Program Files/ADI/LTspice/LTspice.exe"
+Type=Application
+StartupNotify=true
+Path=/home/ksl/.wine/dosdevices/c:/Program Files/ADI/LTspice/
+Icon=79F5_LTspice.0
+StartupWMClass=ltspice.exe
+Terminal=false

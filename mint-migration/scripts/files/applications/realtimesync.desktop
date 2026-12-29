@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=RealTimeSync
+Comment=Automated synchronization (part of FreeFileSync)
+Exec=/opt/FreeFileSync/RealTimeSync %F
+Icon=/opt/FreeFileSync/Resources/RealTimeSync.png
+Terminal=false
+Categories=Utility;
+

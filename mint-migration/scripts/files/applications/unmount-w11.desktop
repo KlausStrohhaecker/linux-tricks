@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=UnMount W11
+Comment=Unmounts the Windows partition
+Exec=/home/ksl/unmountW11.sh
+Icon=drive-harddisk
+Terminal=true
+Categories=System;
+

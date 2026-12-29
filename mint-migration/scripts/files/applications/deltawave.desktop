@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=DeltaWave
+Comment=Audio comparison (Wine)
+Categories=AudioVideo;Audio;
+Exec=env WINEPREFIX="/home/ksl/winedotnet" wine-stable "C:/Program Files (x86)/PKAudio/DeltaWave/DeltaWave.exe"
+Type=Application
+StartupNotify=true
+Icon=F4F6__75BD9A7C34634C1CAF29AAE25B26BC17.0
+StartupWMClass=deltawave.exe
+Terminal=false

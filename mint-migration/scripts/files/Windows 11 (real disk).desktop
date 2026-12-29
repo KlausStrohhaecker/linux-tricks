@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Windows 11 (real disk)
+Comment=Starts the real Windows disk in VirtualBox, W11 must be unmounted
+Exec=/home/ksl/.local/bin/start-w11-disk
+Icon=virtualbox-vbox
+Terminal=false
+Categories=System;Emulator;

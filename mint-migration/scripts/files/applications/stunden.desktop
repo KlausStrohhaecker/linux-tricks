@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Stunden 2026
+Comment=Opens the hours sheet (needs the W11 partition)
+Exec=libreoffice --calc /home/ksl/R/Orga/StundenAbrechnung-2026.ods
+Icon=libreoffice-calc
+Terminal=false
+Categories=Office;
+

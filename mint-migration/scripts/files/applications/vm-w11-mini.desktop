@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=w11-mini
+Comment=Starts the VirtualBox machine w11-small-in-linux
+Exec=/usr/lib/virtualbox/VirtualBoxVM --comment w11 --startvm 531ca304-2bef-4035-af5b-7f2f66bb0462
+Icon=virtualbox-vbox
+Terminal=false
+Categories=System;Emulator;
+
