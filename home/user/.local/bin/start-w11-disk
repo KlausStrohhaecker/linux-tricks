@@ -1,0 +1,161 @@
+#!/usr/bin/python3
+"""Start the VirtualBox machine that uses the real Windows disk, with checks.
+
+  start-w11-disk          check, start, and keep the partitions reserved
+  start-w11-disk check    only check
+  start-w11-disk window   only set the window of the running VM to its size
+
+While the VM runs, this program holds the Windows partitions exclusively, so
+that Linux cannot mount them. Do not kill it while Windows is running.
+"""
+import os, re, struct, subprocess, sys, time
+
+VM = "w11vm-from-native-w11-disk"
+VMDK = os.path.expanduser("~/win11vm.vmdk")
+LINK = "/dev/disk/by-partuuid/"
+CHECK = sys.argv[1:] == ["check"]
+# Window: on this monitor (or the largest one), smaller by these pixels.
+MONITOR = "DP-0"
+LEFT, TOP, LESS_WIDTH, LESS_HEIGHT = 95, 59, 200, 142
+
+
+def tell(kind, text):
+    print(text)
+    if not CHECK:
+        subprocess.run(["zenity", "--" + kind, "--no-markup", "--width=450",
+                        "--title=Windows (real disk)", "--text=" + text],
+                       stderr=subprocess.DEVNULL)
+
+
+def stop(text):
+    tell("error", "Not started.\n\n" + text)
+    sys.exit(1)
+
+
+def state():
+    r = subprocess.run(["VBoxManage", "showvminfo", VM, "--machinereadable"],
+                       capture_output=True, text=True)
+    m = re.search(r'^VMState="(.*)"', r.stdout, re.M)
+    return m.group(1) if m else "unknown"
+
+
+def info(key):
+    r = subprocess.run(["VBoxManage", "showvminfo", VM, "--machinereadable"],
+                       capture_output=True, text=True)
+    m = re.search(rf'^{key}="?([^"\n]*)', r.stdout, re.M)
+    return m.group(1) if m else ""
+
+
+def out(*cmd):
+    return subprocess.run(cmd, capture_output=True, text=True).stdout
+
+
+def place_window():
+    """VirtualBox shrinks the window while Windows starts. Set it again."""
+    ids = [l.split()[0] for l in out("wmctrl", "-lx").splitlines()
+           if "VirtualBox Machine" in l and VM in l]
+    mons = {m[4]: tuple(map(int, m[:4])) for m in
+            ((w, h, x, y, n) for w, h, x, y, n in re.findall(
+                r"(\d+)/\d+x(\d+)/\d+\+(\d+)\+(\d+)\s+(\S+)",
+                out("xrandr", "--listmonitors")))}
+    if len(ids) != 1 or not mons:
+        return False
+    if re.search("MAXIMIZED|FULLSCREEN", out("xprop", "-id", ids[0], "_NET_WM_STATE")):
+        return True
+    w, h, x, y = mons.get(MONITOR) or max(mons.values(), key=lambda m: m[0] * m[1])
+    want = [x + LEFT, y + TOP, w - LESS_WIDTH, h - LESS_HEIGHT]
+    for _ in range(3):
+        have = [int(v) for v in re.findall(
+            r"(?:Absolute upper-left [XY]|Width|Height):\s+(-?\d+)",
+            out("xwininfo", "-id", ids[0]))]
+        if have == want:
+            break
+        out("xdotool", "windowsize", ids[0], str(want[2]), str(want[3]))
+        time.sleep(0.5)
+        out("xdotool", "windowmove", ids[0], str(want[0]), str(want[1]))
+        time.sleep(1.5)
+    print("window:", have, "wanted:", want)
+    return True
+
+
+def saved_layout(pt):
+    """Partitions in the table that was stored when the disk file was made."""
+    raw = open(pt, "rb").read(1048576)
+    if raw[512:520] != b"EFI PART":
+        stop("The disk file has no valid partition table.")
+    lba, count, size = struct.unpack_from("<QII", raw, 512 + 72)
+    out = {}
+    for i in range(count):
+        e = raw[lba * 512 + i * size:][:48]
+        if len(e) == 48 and any(e[:16]):
+            first, last = struct.unpack_from("<QQ", e, 32)
+            out[i + 1] = (first, last - first + 1)
+    return out
+
+
+def real_layout(part):
+    """Partitions of the disk that contains the partition device 'part'."""
+    disk = os.path.dirname(os.path.realpath("/sys/class/block/" + part))
+    num = lambda *p: int(open(os.path.join(disk, *p)).read())
+    return {num(d, "partition"): (num(d, "start"), num(d, "size"))
+            for d in os.listdir(disk) if os.path.exists(f"{disk}/{d}/partition")}
+
+
+if sys.argv[1:] == ["window"]:
+    sys.exit(0 if state() == "running" and place_window() else "The VM window was not found.")
+
+try:
+    text = open(VMDK, errors="replace").read(20000)
+except OSError as e:
+    stop(f"The disk file cannot be read: {e}\nRun script 21-windows-disk.sh first.")
+extents = re.findall(r'^RW (\d+) FLAT "(/[^"]+)" (\d+)', text, re.M)
+if len(extents) != 2 or not all(p.startswith(LINK) for _, p, _ in extents):
+    stop("The disk file was not made by script 21-windows-disk.sh.")
+for _, path, _ in extents:
+    if not os.path.exists(path):
+        stop(f"Windows partition not found: {path}")
+part = os.path.basename(os.path.realpath(extents[0][1]))
+if saved_layout(VMDK.replace(".vmdk", "-pt.vmdk")) != real_layout(part):
+    stop("The partitions on the Windows disk have changed since the disk file "
+         "was made. Run script 21-windows-disk.sh again.")
+if state() not in ("poweroff", "aborted", "saved", "aborted-saved"):
+    stop(f"The state of the virtual machine is: {state()}")
+
+held = []
+for _, path, _ in extents:
+    try:
+        held.append(os.open(path, os.O_RDWR | os.O_EXCL))
+    except PermissionError:
+        stop("No access to the Windows partitions. Run script "
+             "21-windows-disk.sh, then log out and in again.")
+    except OSError:
+        stop("A Windows partition is in use. Run 'UnMount W11' first.")
+if CHECK:
+    print("All checks passed.")
+    sys.exit(0)
+
+r = subprocess.run(["VBoxManage", "startvm", VM], capture_output=True, text=True)
+if r.returncode:
+    stop("VirtualBox reports:\n" + r.stderr.strip()[-600:])
+misses = 0
+placed = 0          # Guest Additions run level at which the window was set
+while True:
+    time.sleep(4)
+    s = state()
+    if s == "running" and placed < 3:
+        # 2: Windows is up, 3: a user has logged in. Wait for the last resizing.
+        level = int(info("GuestAdditionsRunLevel") or 0)
+        if level >= 2 and level > placed:
+            time.sleep(5)
+            if place_window():
+                placed = level
+    misses = misses + 1 if s == "unknown" else 0
+    if s in ("poweroff", "aborted", "saved", "aborted-saved") or misses > 30:
+        break
+time.sleep(2)
+for fd in held:
+    os.close(fd)
+if s in ("saved", "aborted-saved"):
+    tell("warning", "Windows is only paused (saved), not shut down.\n\nDo NOT mount "
+         "W11 or start Windows directly before you have continued it here and "
+         "shut it down.")

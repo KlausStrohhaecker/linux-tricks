@@ -1,0 +1,16 @@
+#!/bin/sh
+# Start the Nextcloud client in the tray and close the window it opens
+# at start despite --background (seen in 3.11 and 4.0).
+pgrep -x nextcloud >/dev/null || /usr/bin/nextcloud --background &
+i=0
+while [ $i -lt 120 ]; do            # watch for up to 60 s
+    pids=$(pgrep -x nextcloud | tr '\n' ' ')
+    win=$(wmctrl -lp | awk -v p=" $pids" 'index(p, " " $3 " ") { print $1; exit }')
+    if [ -n "$win" ]; then
+        sleep 0.5
+        wmctrl -i -c "$win"
+        exit 0
+    fi
+    sleep 0.5
+    i=$((i + 1))
+done
